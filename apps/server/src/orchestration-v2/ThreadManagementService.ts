@@ -583,6 +583,7 @@ export interface ThreadManagementServiceShape {
     ThreadManagementBackgroundWaitError
   >;
   readonly stopDelegatedTasks: (input: {
+    readonly ownerRunIds?: ReadonlySet<RunId>;
     readonly remoteDispatch?: Orchestrator.OrchestratorV2["Service"]["dispatch"];
     readonly threadId: ThreadId;
     readonly commandId: CommandId;
@@ -1659,7 +1660,8 @@ const make = Effect.gen(function* () {
         },
         input.stopThreadIfOwned,
       );
-      if (result.stoppedThread) yield* stopDelegatedTasks(input);
+      if (result.stoppedRunIds)
+        yield* stopDelegatedTasks({ ...input, ownerRunIds: result.stoppedRunIds });
       if (result.dispatch !== undefined) {
         return { type: "interrupt_requested", run: result.run, dispatch: result.dispatch } as const;
       }
@@ -2121,7 +2123,14 @@ const make = Effect.gen(function* () {
   const stopDelegatedTasks: ThreadManagementServiceShape["stopDelegatedTasks"] = Effect.fn(
     "ThreadManagementService.stopDelegatedTasks",
   )(function* (input) {
-    const { subagents } = yield* orchestrator.getThreadRecords(input.threadId, ["subagents"]);
+    const { subagents: all } = yield* orchestrator.getThreadRecords(input.threadId, ["subagents"]);
+    const owners = input.ownerRunIds;
+    const subagents =
+      owners === undefined
+        ? all
+        : all.filter(
+            (task) => task.runId !== null && owners.has(task.runId) && task.result === null,
+          );
     const failures: Array<
       Orchestrator.OrchestratorV2Error | ThreadManagementProviderInstanceDisabledError
     > = [];
