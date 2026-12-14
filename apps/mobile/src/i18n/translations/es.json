@@ -2232,7 +2232,6 @@
   "c7cdc09400dfe9c4": ["Te damos la bienvenida a ", ["product"]],
   "c6dc5a0c83a29571": "Inicia sesión una vez para conectarte a todos tus ordenadores.",
   "7359ca37864018a9": "Conectar en local",
-  "099277a4acd415fa": "Vincula con un código QR o una dirección",
   "51152091b17b1cf2": "Conéctate a todos tus ordenadores automáticamente.",
   "f98291ef4a631feb": ["En el ordenador, abre Compartir y acceso o ejecuta ", ["command"], "."],
   "be83fe1c42b81898": "O introduce la dirección y el código",
@@ -14110,7 +14109,8 @@
   "21b356f469c39669": "No leído",
   "32f0cde520fa2f89": "Abrir automatización",
   "0bf62ec4a057e34d": "No se pudo iniciar sesión",
-  "4bc83d5eb5fc22c3": "Inténtalo de nuevo o conéctate localmente.",
   "15d45dd7233c7259": ["Iniciar sesión con ", ["provider"]],
-  "fd27e9e34cf48e82": "Iniciar sesión con correo o clave de acceso"
+  "fd27e9e34cf48e82": "Iniciar sesión con correo o clave de acceso",
+  "47707c446d5d4f6b": "Omitir por ahora",
+  "32597d36fc24d5f2": "Inténtalo de nuevo u omítelo por ahora."
 }

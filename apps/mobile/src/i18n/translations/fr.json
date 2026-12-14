@@ -2245,7 +2245,6 @@
   "c7cdc09400dfe9c4": ["Bienvenue sur ", ["product"]],
   "c6dc5a0c83a29571": "Une seule connexion suffit pour accéder à tous vos ordinateurs.",
   "7359ca37864018a9": "Se connecter en local",
-  "099277a4acd415fa": "Associez un appareil avec un code QR ou une adresse",
   "51152091b17b1cf2": "Connectez-vous automatiquement à tous vos ordinateurs.",
   "f98291ef4a631feb": ["Sur l’ordinateur, ouvrez Partage et accès ou exécutez ", ["command"], "."],
   "be83fe1c42b81898": "Ou saisissez l’adresse et le code",
@@ -14163,7 +14162,8 @@
   "21b356f469c39669": "Non lu",
   "32f0cde520fa2f89": "Ouvrir l’automatisation",
   "0bf62ec4a057e34d": "Connexion impossible",
-  "4bc83d5eb5fc22c3": "Réessayez ou connectez-vous localement.",
   "15d45dd7233c7259": ["Se connecter avec ", ["provider"]],
-  "fd27e9e34cf48e82": "Se connecter par e-mail ou clé d’accès"
+  "fd27e9e34cf48e82": "Se connecter par e-mail ou clé d’accès",
+  "47707c446d5d4f6b": "Ignorer pour l’instant",
+  "32597d36fc24d5f2": "Réessayez ou ignorez pour l’instant."
 }

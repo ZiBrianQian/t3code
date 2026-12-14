@@ -2222,7 +2222,6 @@
   "c7cdc09400dfe9c4": ["Välkommen till ", ["product"]],
   "c6dc5a0c83a29571": "Logga in en gång för att ansluta till alla dina datorer.",
   "7359ca37864018a9": "Anslut lokalt i stället",
-  "099277a4acd415fa": "Parkoppla med QR-kod eller adress",
   "51152091b17b1cf2": "Anslut automatiskt till alla dina datorer.",
   "f98291ef4a631feb": ["Öppna Delning och åtkomst på datorn eller kör ", ["command"], "."],
   "be83fe1c42b81898": "Eller ange adress och kod",
@@ -13975,7 +13974,8 @@
   "21b356f469c39669": "Oläst",
   "32f0cde520fa2f89": "Öppna automatisering",
   "0bf62ec4a057e34d": "Kunde inte logga in",
-  "4bc83d5eb5fc22c3": "Försök igen eller anslut lokalt istället.",
   "15d45dd7233c7259": ["Logga in med ", ["provider"]],
-  "fd27e9e34cf48e82": "Logga in med e-post eller passkey"
+  "fd27e9e34cf48e82": "Logga in med e-post eller passkey",
+  "47707c446d5d4f6b": "Hoppa över nu",
+  "32597d36fc24d5f2": "Försök igen eller hoppa över nu."
 }

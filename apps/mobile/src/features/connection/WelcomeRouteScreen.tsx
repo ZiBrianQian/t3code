@@ -105,7 +105,7 @@ export function WelcomeRouteScreen() {
   const gt = useGT();
   const navigation = useNavigation<NativeStackNavigationProp<ReactNavigation.RootParamList>>();
   const insets = useSafeAreaInsets();
-  const pair = gt`Connect locally instead`;
+  const skip = gt`Skip for now`;
   const focused = useIsFocused();
   const colors = palettes[useControlTheme().colorScheme];
   const clerk = useClerk();
@@ -159,7 +159,7 @@ export function WelcomeRouteScreen() {
     if (outcome === "fallback") {
       navigation.navigate("SettingsAuth");
     } else if (outcome === "error") {
-      Dialog.alert(gt`Could not sign in`, gt`Try again, or connect locally instead.`);
+      Dialog.alert(gt`Could not sign in`, gt`Try again, or skip for now.`);
     }
   };
 
@@ -169,10 +169,10 @@ export function WelcomeRouteScreen() {
     navigation.navigate("SettingsAuth");
   };
 
-  const openLocalPairing = () => {
+  const skipSignIn = () => {
     attemptRef.current += 1;
     setBusyProvider(null);
-    navigation.navigate("ConnectionsNew", { mode: "direct" });
+    navigation.goBack();
   };
 
   return (
@@ -192,7 +192,7 @@ export function WelcomeRouteScreen() {
           paddingRight: insets.right,
         }}
       >
-        <WelcomeIntro contentHeight={440}>
+        <WelcomeIntro contentHeight={340}>
           <Text
             accessibilityRole="header"
             className="text-center font-t3-bold"
@@ -207,65 +207,57 @@ export function WelcomeRouteScreen() {
             {gt`Sign in once to connect to all your computers.`}
           </Text>
           <View className="mt-7 w-full gap-2.5">
-            {providers.map((provider) => {
-              const label = gt`Sign in with ${{ provider: provider.label }}`;
-              const loading = busyProvider === provider.id;
-              const disabled = !isLoaded || busyProvider !== null;
-              return (
-                <Pressable
-                  key={provider.id}
-                  accessibilityRole="button"
-                  accessibilityLabel={label}
-                  accessibilityState={{ disabled, busy: loading }}
-                  disabled={disabled}
-                  onPress={() => void handleOAuth(provider)}
-                  className="min-h-[50px] w-full flex-row items-center gap-3 rounded-[14px] border px-4 py-3 disabled:opacity-50"
-                  style={({ pressed }) => ({
-                    backgroundColor: pressed ? colors.buttonPressedBg : colors.buttonBg,
-                    borderColor: colors.buttonBorder,
-                  })}
-                >
-                  <View className="size-5 items-center justify-center">
+            <View className="w-full flex-row gap-2.5">
+              {providers.map((provider) => {
+                const label = gt`Sign in with ${{ provider: provider.label }}`;
+                const loading = busyProvider === provider.id;
+                const disabled = !isLoaded || busyProvider !== null;
+                return (
+                  <Pressable
+                    key={provider.id}
+                    accessibilityRole="button"
+                    accessibilityLabel={label}
+                    accessibilityState={{ disabled, busy: loading }}
+                    disabled={disabled}
+                    onPress={() => void handleOAuth(provider)}
+                    className="min-h-[54px] flex-1 items-center justify-center rounded-[16px] border px-3 py-3 disabled:opacity-50"
+                    style={({ pressed }) => ({
+                      backgroundColor: pressed ? colors.buttonPressedBg : colors.buttonBg,
+                      borderColor: colors.buttonBorder,
+                    })}
+                  >
                     {loading ? (
                       <AppActivityIndicator color={colors.foreground} size="small" />
                     ) : (
                       <AuthProviderIcon
                         provider={provider.id}
-                        size={18}
+                        size={22}
                         color={colors.foreground}
                       />
                     )}
-                  </View>
-                  <Text
-                    className="min-w-0 flex-1 font-t3-medium"
-                    style={{ fontSize: 16, color: colors.foreground }}
-                  >
-                    {label}
-                  </Text>
-                </Pressable>
-              );
-            })}
+                  </Pressable>
+                );
+              })}
+            </View>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={gt`Sign in with email or passkey`}
               disabled={busyProvider !== null}
               onPress={openFallbackAuth}
-              className="min-h-[50px] w-full flex-row items-center gap-3 rounded-[14px] border px-4 py-3 disabled:opacity-50"
+              className="min-h-[52px] w-full flex-row items-center justify-center gap-2.5 rounded-[16px] border px-4 py-3 disabled:opacity-50"
               style={({ pressed }) => ({
                 backgroundColor: pressed ? colors.buttonPressedBg : colors.buttonBg,
                 borderColor: colors.buttonBorder,
               })}
             >
-              <View className="size-5 items-center justify-center">
-                <SymbolView
-                  name="envelope.badge"
-                  size={17}
-                  tintColor={colors.foreground}
-                  type="monochrome"
-                />
-              </View>
+              <SymbolView
+                name="envelope.badge"
+                size={17}
+                tintColor={colors.foreground}
+                type="monochrome"
+              />
               <Text
-                className="min-w-0 flex-1 font-t3-medium"
+                className="shrink text-center font-t3-medium"
                 style={{ fontSize: 16, color: colors.foreground }}
               >
                 {gt`Sign in with email or passkey`}
@@ -274,16 +266,15 @@ export function WelcomeRouteScreen() {
           </View>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={pair}
-            accessibilityHint={gt`Pair with a QR code or address`}
-            onPress={openLocalPairing}
+            accessibilityLabel={skip}
+            onPress={skipSignIn}
             className="mt-2 min-h-[48px] w-full items-center justify-center px-4 py-3 active:opacity-70"
           >
             <Text
               className="text-center underline"
               style={{ fontSize: 15, color: colors.muted, textDecorationColor: colors.underline }}
             >
-              {pair}
+              {skip}
             </Text>
           </Pressable>
         </WelcomeIntro>
