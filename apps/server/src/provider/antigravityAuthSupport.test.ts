@@ -61,6 +61,7 @@ describe("Antigravity process environment", () => {
       GEMINI_HOME: "/shared-gemini-home",
       gemini_home: "/alias-shared-home",
       AGY_ACP_FORCE_FILE_STORAGE: "0",
+      agy_cli_force_file_token_storage: "0",
       agy_cli_disable_auto_update: "0",
       BROWSER: "open-real-browser",
       browser: "another-real-browser",
@@ -92,6 +93,7 @@ describe("Antigravity process environment", () => {
         SSH_CONNECTION: "127.0.0.1 0 127.0.0.1 0",
         GEMINI_HOME: profile.geminiHome,
         AGY_ACP_FORCE_FILE_STORAGE: "1",
+        AGY_CLI_FORCE_FILE_TOKEN_STORAGE: "1",
         AGY_CLI_DISABLE_AUTO_UPDATE: "true",
         BROWSER: profile.browserCommand,
         PYTHONUNBUFFERED: "1",
@@ -101,11 +103,15 @@ describe("Antigravity process environment", () => {
   });
 
   it("passes only the configured method's credential and keeps the GCP pair out of the environment", () => {
-    const baseEnv = { PATH: "/usr/bin", GOOGLE_API_KEY: "ambient-key" };
-    const spawnFor = (auth: AntigravityAuthConfig) =>
+    const baseEnv = {
+      PATH: "/usr/bin",
+      GOOGLE_API_KEY: "ambient-key",
+      AGY_CLI_FORCE_FILE_TOKEN_STORAGE: "0",
+    };
+    const spawnFor = (auth: AntigravityAuthConfig, platform = profile.platform) =>
       buildAntigravityAcpSpawnInput({
         installation: { executablePath: "/usr/bin/agy" },
-        profile,
+        profile: { ...profile, platform },
         cwd: "/project",
         baseEnv,
         auth,
@@ -130,17 +136,22 @@ describe("Antigravity process environment", () => {
     expect(vertexKey.GOOGLE_API_KEY).toBe("vertex-secret");
     expect(vertexKey.GEMINI_API_KEY).toBeUndefined();
 
-    const business = spawnFor({
+    const enterprise = {
       authMethod: "oauth-business",
       apiKey: "ignored",
       gcpProject: "proj",
       gcpLocation: "us-central1",
-    });
+    } satisfies AntigravityAuthConfig;
+    const business = spawnFor(enterprise);
     expect(business.GEMINI_API_KEY).toBeUndefined();
     expect(business.GOOGLE_API_KEY).toBeUndefined();
 
-    // Only the Google account method has the `--login` sign-in that works without the keyring.
-    for (const env of [geminiKey, vertexKey, business]) expect(env.SSH_CONNECTION).toBeUndefined();
+    for (const env of [geminiKey, vertexKey, business, spawnFor(enterprise, "win32")]) {
+      expect(env.SSH_CONNECTION).toBeUndefined();
+      expect(env.AGY_CLI_FORCE_FILE_TOKEN_STORAGE).toBe("0");
+    }
+    // Even a non-personal logout can remove the Google account in the shared Mac Keychain.
+    expect(spawnFor(enterprise, "darwin").AGY_CLI_FORCE_FILE_TOKEN_STORAGE).toBe("1");
     expect(
       spawnFor({ authMethod: "oauth-personal", apiKey: "", gcpProject: "", gcpLocation: "" })
         .SSH_CONNECTION,
@@ -344,7 +355,8 @@ it.layer(NodeServices.layer)("Antigravity profile preparation", (it) => {
   });
 
   // A Windows Node path cannot preflight the browser helper as a POSIX host.
-  const caTest = it.effect.skipIf(HostProcess.Platform.defaultValue() === "win32");
+  const windowsHost = HostProcess.Platform.defaultValue() === "win32";
+  const caTest = it.effect.skipIf(windowsHost);
 
   caTest(
     "launches Linux agents with the first available CA bundle, preferring absolute Nix paths",
@@ -461,8 +473,8 @@ it.layer(NodeServices.layer)("Antigravity profile preparation", (it) => {
       }),
   );
 
-  it.effect.skipIf(!symlinksSupported)(
-    "links the user's global rule files and never replaces the profile's own",
+  it.effect.skipIf(!windowsHost && !symlinksSupported)(
+    "uses copies on Windows and links elsewhere without replacing the profile's own rules",
     () =>
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
@@ -480,15 +492,12 @@ it.layer(NodeServices.layer)("Antigravity profile preparation", (it) => {
         );
 
         yield* prepareAntigravityProfile({ profileDirectory, userHome });
-        expect(yield* fs.readLink(path.join(profileDirectory, "AGENTS.md"))).toBe(
-          path.join(userGemini, "AGENTS.md"),
-        );
-        expect(yield* fs.readLink(path.join(profileDirectory, "GEMINI.md"))).toBe(
-          path.join(userGemini, "GEMINI.md"),
-        );
-        expect(yield* fs.readLink(path.join(profileDirectory, "config", "skills.json"))).toBe(
-          path.join(userGemini, "config", "skills.json"),
-        );
+        const ruleDirectory = yield* fs.realPath(windowsHost ? profileDirectory : userGemini);
+        for (const rule of ["AGENTS.md", "GEMINI.md", path.join("config", "skills.json")]) {
+          expect(yield* fs.realPath(path.join(profileDirectory, rule))).toBe(
+            path.join(ruleDirectory, rule),
+          );
+        }
 
         yield* fs.remove(path.join(userGemini, "AGENTS.md"));
         yield* fs.remove(path.join(userGemini, "config", "skills.json"));
