@@ -15196,5 +15196,9 @@
   "a244ed9424fae977": "Przywróć domyślne akcje przesunięcia",
   "2e7e31ce49484ffa": ["Otwiera wątek. Przesuń w lewo, aby zobaczyć akcje ", ["actions"], "."],
   "21b356f469c39669": "Nieczytane",
-  "32f0cde520fa2f89": "Otwórz automatyzację"
+  "32f0cde520fa2f89": "Otwórz automatyzację",
+  "0bf62ec4a057e34d": "Nie udało się zalogować",
+  "4bc83d5eb5fc22c3": "Spróbuj ponownie lub połącz się lokalnie.",
+  "15d45dd7233c7259": ["Zaloguj się przez ", ["provider"]],
+  "fd27e9e34cf48e82": "Zaloguj się przez e-mail lub klucz dostępu"
 }

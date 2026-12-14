@@ -146,7 +146,13 @@ function SplashLift({
   return <Animated.View style={[{ flex: 1, overflow: "hidden" }, style]}>{children}</Animated.View>;
 }
 
-export function WelcomeIntro({ children }: { children: ReactNode }) {
+export function WelcomeIntro({
+  children,
+  contentHeight = 322,
+}: {
+  readonly children: ReactNode;
+  readonly contentHeight?: number;
+}) {
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
   const availableHeight = window.height - insets.top - insets.bottom;
@@ -155,7 +161,7 @@ export function WelcomeIntro({ children }: { children: ReactNode }) {
     Math.min(
       window.width - insets.left - insets.right,
       600,
-      (Math.max(140, availableHeight - 322) * 640) / 380,
+      (Math.max(140, availableHeight - contentHeight) * 640) / 380,
     ),
   );
   const reduced = useReducedMotion();

@@ -24,9 +24,12 @@ describe("shouldHandleAppLink", () => {
     },
   );
 
-  it.each(["t3code://expo-sharing/anything"])("ignores lifecycle URL %s", (url) => {
-    expect(shouldHandleAppLink(url, true)).toBe(false);
-  });
+  it.each(["t3code://expo-sharing/anything", "t3code://sso-callback?rotating_token_nonce=abc"])(
+    "ignores lifecycle URL %s",
+    (url) => {
+      expect(shouldHandleAppLink(url, true)).toBe(false);
+    },
+  );
 });
 
 describe("consumeInitialAppURL", () => {
